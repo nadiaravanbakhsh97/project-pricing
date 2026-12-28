@@ -1,45 +1,45 @@
-# میز قیمت‌گذاری پروژه
+# Project Pricing Desk
 
-ابزاری فارسی و راست‌به‌چپ برای برآورد هزینهٔ پروژه‌های دیجیتال به تومان و آماده‌کردن متن پیشنهاد مشتری.
+A Persian, right-to-left tool for estimating digital project costs in Iranian tomans and preparing client quotes.
 
-## شروع کار
+## Getting started
 
-فایل [index.html](index.html) را در مرورگر باز کنید. فرم برای اجرا به نصب وابستگی یا راه‌اندازی سرور نیاز ندارد. با دکمهٔ «بارگذاری نمونه» می‌توانید یک پروژهٔ فروشگاهی را امتحان کنید.
+Open [index.html](index.html) in your browser. The form runs without a server or installed dependencies. Select **Load sample** (بارگذاری نمونه) to try an online store project.
 
-1. نام و شرح پروژه را وارد کنید و یک یا چند خدمت را انتخاب کنید.
-2. برای طراحی سایت، اتوماسیون و چت‌بات، ساعت پیشنهادی را بازبینی کنید. ساعت ایجنت هوش مصنوعی و محصول سفارشی را دستی وارد کنید.
-3. ساعت هر خدمت و نرخ اجرا را تأیید کنید. هزینه‌های یک‌باره، وضعیت هزینهٔ ماهانه، سقف بودجه و درصد پیش‌پرداخت را در صورت نیاز وارد کنید.
-4. مبلغ و جزئیات را بازبینی کنید و «کپی پیشنهاد مشتری» را بزنید. «کپی درخواست برای ChatGPT» با برآورد ناقص هم در دسترس است.
+1. Enter a project name and description, then select one or more services.
+2. Review the suggested hours for website design, automation, and chatbots. Enter hours manually for AI agents and custom products.
+3. Confirm the hours for each service and the hourly rate. Enter any one-time fees, monthly cost status, budget ceiling, and deposit percentage as applicable.
+4. Review the estimate and select **Copy client quote**. **Copy ChatGPT prompt** is also available for incomplete estimates.
 
-نرخ نمونه ۸۰۰٬۰۰۰ تومان در ساعت است. مرورگر فقط نرخ اجرای تأییدشده را برای مراجعهٔ بعدی ذخیره می‌کند. قیمت‌های مرجع همراه با دامنه و لینک منبع برای مقایسه نمایش داده می‌شوند.
+The sample rate is 800,000 tomans per hour. The browser saves only the confirmed hourly rate for future visits. Reference prices include the package scope and a link to the source for comparison.
 
-## بررسی قیمت‌های مرجع
+## Checking reference prices
 
-با Node.js می‌توانید بررسی را دستی اجرا کنید. نتیجه در `reference-status.js` ثبت می‌شود و با بازکردن دوبارهٔ صفحه دیده می‌شود.
+Use Node.js to run a manual check. The result is saved to `reference-status.js` and appears the next time you open the page.
 
 ```powershell
 node scripts/refresh-references.mjs --force
 ```
 
-برای ثبت بررسی خودکار در Windows Task Scheduler از ریشهٔ پروژه این فرمان را اجرا کنید.
+To register an automatic check in Windows Task Scheduler, run this command from the project root.
 
 ```powershell
 .\scripts\install-reference-task.ps1
 ```
 
-وظیفه ساعت ۹ صبح در نشست کاربر ویندوز اجرا می‌شود و به باز بودن مرورگر وابسته نیست. فاصلهٔ بررسی کامل ۲۸ روز است. در صورت خطای منبع، آخرین قیمت معتبر حفظ می‌شود و تلاش بعدی روز بعد انجام می‌شود.
+The task runs at 9 a.m. while you are signed in to Windows, even if the browser is closed. It checks all sources every 28 days. If a source fails, the last verified price is kept and the task retries the next day.
 
-## آزمون‌ها
+## Tests
 
-آزمون‌های پذیرش، فرم و اعلان‌های بررسی قیمت را در Chromium اجرا می‌کنند. Node.js و Chrome یا Chromium لازم است. اگر مرورگر در مسیر پیش‌فرض نصب نشده، متغیر محیطی `PRICING_BROWSER` را به مسیر فایل اجرایی آن تنظیم کنید.
+The acceptance tests exercise the estimate form and price-check notices in Chromium. They require Node.js and Chrome or Chromium. If the browser is installed in a different location, set the `PRICING_BROWSER` environment variable to its executable path.
 
 ```powershell
 node --test
 ```
 
-## مستندات پروژه
+## Project documentation
 
-- [مشخصات و معیارهای پذیرش](.scratch/project-pricing/spec.md)
-- [پژوهش قیمت‌گذاری پروژه‌های دیجیتال در ایران](docs/research/project-pricing-iran.md)
-- [پرسش‌نامهٔ جلسهٔ اول با مشتری](to-questionnaire-client-discovery.md)
-- [واژه‌نامه](GLOSSARY.md)
+- [Specification and acceptance criteria](.scratch/project-pricing/spec.md)
+- [Research on digital project pricing in Iran](docs/research/project-pricing-iran.md)
+- [Client discovery questionnaire](to-questionnaire-client-discovery.md)
+- [Glossary](GLOSSARY.md)

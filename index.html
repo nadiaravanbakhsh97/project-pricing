@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#242345">
+<title>میز قیمت‌گذاری پروژه</title>
+<style>
+  :root {
+    color-scheme: light;
+    --canvas: #ececf7;
+    --paper: #fff;
+    --ink: #242345;
+    --muted: #565771;
+    --line: #deddec;
+    --accent: #5140ba;
+    --soft: #f0edff;
+    --gap: clamp(18px, 3vw, 36px);
+    --inset: clamp(16px, 2.5vw, 31px);
+    font-family: "Segoe UI", Tahoma, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font-size: 15px; line-height: 1.65; }
+  h1, h2, p { margin: 0; }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  .wrap { width: min(calc(100% - 2 * var(--gap)), 1220px); margin-inline: auto; }
+  .top { background: var(--ink); color: white; }
+  .top .wrap { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+  .mark {
+    width: 30px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 3px 3px 9px 3px;
+    color: var(--ink);
+    background: #d7ceff;
+    font: 800 24px/1 "Segoe UI", sans-serif;
+  }
+  .sample {
+    min-height: 40px;
+    padding: 5px 13px;
+    border: 1px solid #8380a4;
+    border-radius: 5px;
+    color: white;
+    background: transparent;
+    font-size: 13px;
+  }
+  .sample:hover { background: #3a385f; }
+  .top :focus-visible { outline-color: #e4dfff; }
+
+  .intro { padding-block: clamp(24px, 4vw, 46px) clamp(18px, 3vw, 29px); }
+  h1 { font-size: clamp(29px, 4.2vw, 52px); font-weight: 750; line-height: 1.19; }
+  .intro p { color: var(--muted); margin-top: 9px; max-width: 62ch; }
+  .jump { display: none; }
+
+  .desk { display: grid; grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr); align-items: start; gap: var(--gap); }
+  .sheet { background: var(--paper); min-width: 0; }
+  #project { border: 1px solid var(--line); border-radius: 10px; }
+  .section { padding: clamp(17px, 2.1vw, 24px) var(--inset); }
+  #project .section + .section, #project details { border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(17px, 1.8vw, 21px); font-weight: 750; line-height: 1.45; }
+  .note { color: var(--muted); font-size: 13px; }
+  .section h2 + .note { margin-block: 4px 15px; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend, label > span { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .service { position: relative; }
+  .service input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .service span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 45px;
+    margin: 0;
+    padding: 6px 9px;
+    background: #f8f7fd;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    line-height: 1.4;
+  }
+  .service span::before {
+    content: "";
+    flex: 0 0 15px;
+    height: 15px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #7d7a98;
+    border-radius: 3px;
+    background: var(--paper);
+  }
+  .service input:checked + span { background: var(--soft); border-color: var(--accent); color: var(--accent); }
+  .service input:checked + span::before {
+    content: "✓";
+    color: white;
+    background: var(--accent);
+    border-color: var(--accent);
+    font: 700 11px/1 "Segoe UI", sans-serif;
+  }
+  .service:hover span { border-color: var(--accent); }
+  .service input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .fields h2, .wide { grid-column: 1 / -1; }
+  :is(input:not([type=checkbox]), select, textarea) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    color: var(--ink);
+    background: #faf9ff;
+    border: 1px solid #cbc8df;
+    border-radius: 5px;
+    padding: 7px 10px;
+  }
+  :is(input, select, textarea)[aria-invalid="true"] { border-color: #a42e55; }
+  textarea { resize: vertical; }
+  input::placeholder, textarea::placeholder { color: #65647f; opacity: 1; }
+  details > summary { cursor: pointer; font-weight: 700; padding: 15px var(--inset); color: var(--accent); }
+  details > summary:focus-visible { outline-offset: -3px; }
+  .advanced { padding: 0 var(--inset) var(--inset); }
+  .scope-fields + .scope-fields { margin-top: 21px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .scope-fields legend { font-size: 15px; }
+  .confirm { align-self: end; min-height: 44px; border: 1px solid var(--accent); color: var(--accent); background: white; border-radius: 5px; }
+  .confirm:disabled { opacity: .65; cursor: default; }
+
+  .estimate {
+    position: sticky;
+    top: 16px;
+    border: 1px solid #cbc7e3;
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 12px 25px #24234512;
+  }
+  .estimate::after {
+    content: "";
+    position: absolute;
+    inset: 100% -1px auto;
+    height: 9px;
+    background: linear-gradient(135deg, var(--paper) 50%, transparent 51%) repeat-x,
+                linear-gradient(225deg, var(--paper) 50%, transparent 51%) repeat-x;
+    background-position: 0 0, 9px 0;
+    background-size: 18px 9px;
+    pointer-events: none;
+  }
+  .quote { background: var(--soft); padding: 19px var(--inset) 21px; border-radius: 7px 7px 0 0; border-top: 4px solid var(--accent); }
+  .quote-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .currency { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .amount {
+    margin-top: 7px;
+    color: var(--ink);
+    font-size: clamp(32px, 4.45vw, 61px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.17;
+    overflow-wrap: anywhere;
+  }
+  .range { margin-top: 13px; padding-top: 10px; border-top: 1px solid #cbc4ed; }
+  .range dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  .range dl > div:last-child { text-align: end; }
+  .range dt { color: var(--muted); font-size: 12px; }
+  .range dd { margin: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+  .track { position: relative; height: 4px; background: #c6bde9; border-radius: 3px; margin: 11px 5px 0; }
+  .track i { position: absolute; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); transform: translateX(50%); }
+  #error { color: #992547; margin-top: 8px; }
+  .estimate .section { padding-top: 17px; }
+  .breakdown { margin: 7px 0 11px; }
+  .breakdown div {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .breakdown dt { color: var(--muted); }
+  .breakdown dd { margin: 0; text-align: end; font-weight: 650; overflow-wrap: anywhere; }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 13px; }
+  .actions :is(button, a) {
+    display: grid;
+    place-items: center;
+    min-height: 42px;
+    text-align: center;
+    border-radius: 5px;
+    border: 1px solid var(--accent);
+    padding: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    color: var(--accent);
+    background: white;
+  }
+  .actions .primary { color: white; background: var(--accent); }
+  .actions :is(button, a):hover { box-shadow: inset 0 0 0 1px currentColor; }
+  .actions button:disabled { opacity: .48; cursor: default; box-shadow: none; }
+  .status:empty { display: none; }
+  .status, #clipboardFallback { margin-top: 9px; }
+  .callout { padding: 7px 10px; border-inline-start: 3px solid var(--accent); background: var(--soft); margin-top: 8px; }
+  .scope-fields:first-of-type { margin-top: 12px; }
+  .references { margin-top: var(--gap); border: 1px solid var(--line); border-radius: 8px; }
+  .reference-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 12px; margin-top: 12px; }
+  .reference-list article { border: 1px solid var(--line); border-radius: 5px; padding: 12px; }
+  .reference-list h3 { margin: 0 0 5px; font-size: 15px; }
+  .reference-list a { color: var(--accent); }
+  footer { margin-block: 27px 24px; color: var(--muted); font-size: 12px; }
+
+  @media (max-width: 830px) {
+    .wrap { max-width: 650px; }
+    .desk { grid-template-columns: minmax(0, 1fr); }
+    .estimate { position: static; }
+    .jump { display: inline-block; margin-top: 10px; color: var(--accent); font-weight: 700; }
+  }
+  @media (max-width: 510px) {
+    .services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fields { gap: 11px; }
+    .intro { padding-top: 23px; }
+  }
+  @media (max-width: 380px) {
+    .fields, .actions { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="mark" aria-hidden="true">≡</span><span>میز مشاور</span></div>
+    <button class="sample" id="sample" type="button">بارگذاری نمونه</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>میز قیمت‌گذاری پروژه</h1>
+    <p>خدمات و شرایط پروژه را مشخص کنید تا متن پیشنهاد برای مشتری آماده شود.</p>
+    <p class="note callout" id="referenceNotice" role="status" hidden></p>
+    <a class="jump" href="#estimate">مشاهدهٔ برآورد</a>
+  </div>
+  <div class="desk">
+    <form class="sheet" id="project">
+      <section class="section" aria-labelledby="scope">
+        <h2 id="scope">دامنهٔ پروژه</h2>
+        <p class="note">برای پروژه‌های ترکیبی چند خدمت را انتخاب کنید.</p>
+        <fieldset>
+          <legend>خدمات</legend>
+          <div class="services">
+            <label class="service"><input type="checkbox" name="service" value="website" checked><span>طراحی سایت</span></label>
+            <label class="service"><input type="checkbox" name="service" value="agent"><span>ایجنت هوش مصنوعی</span></label>
+            <label class="service"><input type="checkbox" name="service" value="automation"><span>اتوماسیون</span></label>
+            <label class="service"><input type="checkbox" name="service" value="chatbot"><span>چت‌بات</span></label>
+            <label class="service"><input type="checkbox" name="service" value="custom"><span>محصول سفارشی</span></label>
+          </div>
+        </fieldset>
+      </section>
+      <section class="section fields" aria-labelledby="conditions">
+        <h2 id="conditions">معرفی پروژه</h2>
+        <label><span>نام پروژه یا مشتری</span><input name="title" maxlength="100" placeholder="مثلاً سایت فروشگاه"></label>
+        <label class="wide"><span>شرح کار و محدودیت‌ها</span><textarea name="description" rows="2" maxlength="2500" placeholder="تحویل‌دادنی‌ها، ابزارهای مشتری و فرایندهایی که باید پوشش دهید"></textarea></label>
+      </section>
+      <section class="section" id="serviceScopes">
+        <p class="note">ساعت کار مشترک را در یکی از خدمات وارد کنید.</p>
+        <fieldset class="scope-fields" data-service="website">
+          <legend>طراحی سایت</legend>
+          <div class="fields">
+            <label><span>نوع سایت</span><select name="websiteType"><option value="business">شرکتی</option><option value="store">فروشگاهی</option></select></label>
+            <label><span>روش اجرای سایت</span><select name="websiteMethod"><option value="wordpress">وردپرس</option><option value="custom">اختصاصی</option></select></label>
+            <label><span>تعداد صفحات</span><input name="pages" inputmode="numeric" value="۵"></label>
+            <label><span>آمادگی محتوا</span><select name="content"><option value="ready">آماده</option><option value="partial">بخشی آماده است</option><option value="missing">نیاز به آماده‌سازی</option></select></label>
+            <div class="wide" id="storeFields" hidden>
+              <label><input type="checkbox" name="payment"> درگاه پرداخت</label>
+              <label><input type="checkbox" name="shipping"> تنظیم ارسال</label>
+            </div>
+            <label><span>ساعت طراحی سایت</span><input name="websiteHours" inputmode="decimal"></label>
+            <button type="button" class="confirm" id="confirm-website">تأیید ساعت</button>
+            <p class="note wide" id="suggest-website"></p>
+          </div>
+        </fieldset>
+        <fieldset class="scope-fields" data-service="agent" hidden>
+          <legend>ایجنت هوش مصنوعی</legend>
+          <div class="fields">
+            <label class="wide"><span>شرح ایجنت هوش مصنوعی</span><textarea name="agentDescription" rows="2" maxlength="2500"></textarea></label>
+            <label><span>ساعت ایجنت هوش مصنوعی</span><input name="agentHours" inputmode="decimal"></label>
+            <button type="button" class="confirm" id="confirm-agent">تأیید ساعت</button>
+            <p class="note wide" id="suggest-agent"></p>
+          </div>
+        </fieldset>
+        <fieldset class="scope-fields" data-service="custom" hidden>
+          <legend>محصول سفارشی</legend>
+          <div class="fields">
+            <label class="wide"><span>شرح محصول سفارشی</span><textarea name="customDescription" rows="2" maxlength="2500"></textarea></label>
+            <label><span>ساعت محصول سفارشی</span><input name="customHours" inputmode="decimal"></label>
+            <button type="button" class="confirm" id="confirm-custom">تأیید ساعت</button>
+            <p class="note wide" id="suggest-custom"></p>
+          </div>
+        </fieldset>
+        <fieldset class="scope-fields" data-service="automation" hidden>
+          <legend>اتوماسیون</legend>
+          <div class="fields">
+            <label><span>تعداد گردش‌های کار</span><input name="workflows" inputmode="numeric" value="۱"></label>
+            <label><span>تعداد سامانه‌های متصل</span><input name="automationConnections" inputmode="numeric" value="۰"></label>
+            <label class="wide"><span>نام سامانه‌های متصل</span><input name="systems" maxlength="300" placeholder="مثلاً CRM و پنل پیامک"></label>
+            <div class="wide"><label><input type="checkbox" name="errorHandling"> پایش و رسیدگی به خطا</label></div>
+            <label><span>ساعت اتوماسیون</span><input name="automationHours" inputmode="decimal"></label>
+            <button type="button" class="confirm" id="confirm-automation">تأیید ساعت</button>
+            <p class="note wide" id="suggest-automation"></p>
+          </div>
+        </fieldset>
+        <fieldset class="scope-fields" data-service="chatbot" hidden>
+          <legend>چت‌بات</legend>
+          <div class="fields">
+            <label><span>روش اجرای چت‌بات</span><select name="chatbotMethod"><option value="ready">سرویس آماده</option><option value="custom">اختصاصی</option></select></label>
+            <label><span>کانال نصب</span><select name="channel"><option value="website">وب‌سایت</option><option value="messenger">پیام‌رسان</option><option value="both">وب‌سایت و پیام‌رسان</option></select></label>
+            <div class="fields wide" id="readyBot">
+              <label><span>آماده‌سازی اطلاعات</span><select name="prep"><option value="ready">اطلاعات آماده است</option><option value="organize">دسته‌بندی و ورود اطلاعات</option><option value="prepare">تدوین و ورود اطلاعات</option></select></label>
+              <label><span>پلن اشتراک</span><select name="plan"><option value="unknown">در انتظار انتخاب پلن</option><option value="basic">پایه</option><option value="advanced">پیشرفته با تنظیمات بیشتر</option></select></label>
+            </div>
+            <div class="fields wide" id="customBot" hidden>
+              <label><span>منبع دانش</span><select name="knowledge"><option value="faq">پرسش‌های متداول</option><option value="docs">مستندات و فایل‌ها</option><option value="live">سامانهٔ زنده</option></select></label>
+              <label><span>تعداد اتصال‌ها</span><input name="botConnections" inputmode="numeric" value="۰"></label>
+              <label><input type="checkbox" name="handoff"> ارجاع به اپراتور</label>
+            </div>
+            <label><span>ساعت چت‌بات</span><input name="chatbotHours" inputmode="decimal"></label>
+            <button type="button" class="confirm" id="confirm-chatbot">تأیید ساعت</button>
+            <p class="note wide" id="suggest-chatbot"></p>
+          </div>
+        </fieldset>
+      </section>
+      <details open>
+        <summary>نرخ و هزینه‌های پروژه</summary>
+        <div class="advanced fields">
+          <label><span>نرخ اجرا (تومان در ساعت)</span><input name="rate" inputmode="numeric" value="۸۰۰٬۰۰۰"></label>
+          <button type="button" class="confirm" id="confirmRate">تأیید نرخ اجرا</button>
+          <label><span>هزینهٔ یک‌باره (تومان)</span><input name="upfront" inputmode="numeric"></label>
+          <label><span>هزینهٔ فوریت یا ابهام (تومان)</span><input name="surcharge" inputmode="numeric"></label>
+          <label class="wide"><span>دلیل هزینهٔ فوریت یا ابهام</span><input name="surchargeReason" maxlength="300"></label>
+          <label><span>وضعیت هزینهٔ ماهانه</span><select name="monthlyStatus"><option value="none">بدون هزینهٔ ماهانه</option><option value="unknown">نامعلوم</option><option value="known">معلوم</option></select></label>
+          <label id="monthlyField" hidden><span>مبلغ ماهانه (تومان)</span><input name="monthly" inputmode="numeric"></label>
+          <label><span>سقف بودجهٔ مشتری (تومان)</span><input name="budget" inputmode="numeric"></label>
+          <label><span>پیش‌پرداخت اختیاری (٪)</span><input name="deposit" inputmode="decimal"></label>
+        </div>
+      </details>
+    </form>
+    <aside class="sheet estimate" aria-labelledby="estimate">
+      <div class="quote">
+        <div class="quote-head"><h2 id="estimate" tabindex="-1">مبلغ پیشنهادی اجرا</h2><span class="currency">تومان</span></div>
+        <p class="amount" id="price">—</p>
+        <div class="range" id="range" hidden>
+          <dl><div><dt>کف برآورد</dt><dd id="low"></dd></div><div><dt>سقف برآورد</dt><dd id="high"></dd></div></dl>
+          <div class="track" aria-hidden="true"><i id="marker"></i></div>
+        </div>
+        <p class="note" id="error" role="status" hidden></p>
+      </div>
+      <section class="section">
+        <h2>جزئیات محاسبه</h2>
+        <dl class="breakdown" id="breakdown"></dl>
+        <p class="note" id="explanation" role="status"></p>
+        <p class="note callout" id="budgetStatus" hidden></p>
+        <div class="actions">
+          <button class="primary" type="button" id="copyQuote">کپی پیشنهاد مشتری</button>
+          <button type="button" id="copyPrompt">کپی درخواست برای ChatGPT</button>
+          <a class="wide" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" id="chatLink" hidden>باز کردن ChatGPT</a>
+        </div>
+        <p class="note status" id="copyStatus" role="status"></p>
+        <textarea id="clipboardFallback" rows="7" aria-label="متن آماده برای کپی" readonly hidden></textarea>
+      </section>
+    </aside>
+  </div>
+  <section class="sheet section references" id="references" aria-labelledby="referenceHeading" hidden>
+    <h2 id="referenceHeading">قیمت‌های مرجع</h2>
+    <p class="note" id="referenceNext"></p>
+    <div class="reference-list" id="referenceList"></div>
+  </section>
+  <footer>مبلغ‌ها به تومان هستند. نرخ و فرض‌های برآورد را پیش از ارسال پیشنهاد بازبینی کنید.</footer>
+</main>
+<script src="reference-prices.js"></script>
+<script src="reference-status.js"></script>
+<script src="pricing.js"></script>
+</body>
+</html>

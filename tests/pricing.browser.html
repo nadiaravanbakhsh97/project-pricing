@@ -1,0 +1,126 @@
+<!doctype html>
+<meta charset="utf-8">
+<iframe src="../index.html"></iframe>
+<pre id="result">PENDING</pre>
+<script>
+const frame = document.querySelector('iframe');
+const result = document.querySelector('#result');
+frame.addEventListener('load', async () => {
+  try {
+    const doc = frame.contentDocument;
+    const control = (name) => doc.querySelector('[name="' + name + '"]');
+    const button = (id) => doc.getElementById(id);
+    const input = (name, value) => {
+      control(name).value = value;
+      control(name).dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true }));
+    };
+    const check = (condition, message) => { if (!condition) throw new Error(message); };
+    const view = frame.contentWindow;
+    check(view.getComputedStyle(doc.querySelector('.jump')).display !== 'none', 'narrow layout offers an estimate link');
+    check(doc.querySelector('.jump').hash === '#estimate', 'estimate link points to the focusable amount heading');
+    check(view.getComputedStyle(doc.querySelector('.estimate')).position === 'static', 'small-screen estimate follows the form');
+    frame.style.width = '1100px';
+    check(view.getComputedStyle(doc.querySelector('.estimate')).position === 'sticky', 'desktop estimate stays in reach');
+    frame.style.width = '';
+    input('websiteType', 'store');
+    check(control('websiteMethod').value === 'wordpress', 'site type and method are independent');
+    check(!control('payment').closest('[hidden]'), 'store controls are visible');
+    const originalHours = control('websiteHours').value;
+    control('payment').click();
+    check(control('websiteHours').value !== originalHours, 'payment changes suggested hours');
+    check(button('copyQuote').disabled, 'sample cannot be copied as quote');
+    input('title', 'فروشگاه نمونه');
+    input('description', 'فروش اینترنتی');
+    input('websiteHours', '40');
+    input('rate', '1000000');
+    button('confirmRate').click();
+    button('confirm-website').click();
+    check(!button('copyQuote').disabled, 'complete confirmed quote is available');
+    let copied = '';
+    Object.defineProperty(frame.contentWindow.navigator, 'clipboard', {
+      value: { writeText: async (value) => { copied = value; } }
+    });
+    button('copyQuote').click();
+    check(copied.includes('۴۰٬۰۰۰٬۰۰۰') && copied.includes('فروش اینترنتی'), 'copy contains scope and execution amount');
+    check(!copied.includes('پیش‌پرداخت') && !copied.includes('نرخ') && !copied.includes('هزینهٔ ماهانه'), 'quote omits optional and internal details');
+    input('upfront', '3000000');
+    input('surcharge', '2000000');
+    check(button('copyQuote').disabled, 'surcharge needs a reason');
+    input('surchargeReason', 'تحویل فوری');
+    input('budget', '35000000');
+    input('deposit', '40');
+    input('monthlyStatus', 'known');
+    check(button('copyQuote').disabled, 'known monthly cost needs an amount');
+    input('monthly', '1500000');
+    button('copyQuote').click();
+    check(copied.includes('۴۵٬۰۰۰٬۰۰۰') && copied.includes('۱۸٬۰۰۰٬۰۰۰') && copied.includes('۱٬۵۰۰٬۰۰۰'), 'execution, deposit and monthly amounts');
+    check(button('budgetStatus').textContent.includes('۱۰٬۰۰۰٬۰۰۰'), 'monthly cost does not affect the budget difference');
+    input('monthlyStatus', 'unknown');
+    button('copyQuote').click();
+    check(copied.includes('هزینهٔ ماهانه — نامعلوم'), 'unknown monthly cost appears in the quote');
+    const ref = button('referenceList');
+    const expectedRef = new URL(location.href).searchParams.get('reference');
+    check(ref.textContent.includes(expectedRef || '۴۰٬۰۰۰٬۰۰۰') && ref.querySelector('a').href.includes('irantarah.com'), 'matching reference amount and source');
+    const expectedNotice = new URL(location.href).searchParams.get('notice');
+    if (expectedNotice) {
+      check(button('referenceNotice').textContent.includes(expectedNotice), 'correct notice after price check');
+      check(button('referenceNext').textContent.includes('موعد بررسی بعدی'), 'next check is visible');
+      if (expectedNotice.includes('ناموفق')) check(ref.textContent.includes('آخرین تلاش ناموفق بود'), 'failed check preserves price and displays status');
+    }
+    check(button('price').textContent === '۴۵٬۰۰۰٬۰۰۰', 'reference changes leave the confirmed estimate intact');
+    const toggle = (id) => doc.querySelector('[name=service][value="' + id + '"]').click();
+    toggle('agent');
+    check(!control('agentHours').value && button('copyQuote').disabled, 'mixed project needs manual agent hours');
+    check(button('price').textContent === '۴۵٬۰۰۰٬۰۰۰', 'known part of incomplete estimate stays visible');
+    button('copyPrompt').click();
+    check(copied.includes('ساعت نامشخص') && copied.includes('فروش اینترنتی'), 'incomplete project can be sent for review');
+    input('agentDescription', 'پاسخ به درخواست‌ها');
+    input('agentHours', '10.5');
+    button('confirm-agent').click();
+    check(!button('copyQuote').disabled && button('price').textContent === '۵۵٬۵۰۰٬۰۰۰', 'confirmed manual hours contribute to the combined project');
+    toggle('custom');
+    check(!control('customHours').value, 'custom product hours start blank');
+    input('customDescription', 'پنل داخلی');
+    input('customHours', '5');
+    button('confirm-custom').click();
+    check(!button('copyQuote').disabled, 'custom product hours and scope can be confirmed');
+    toggle('automation');
+    input('automationConnections', '2');
+    check(control('automationHours').value === '۲۴', 'one workflow with two connections');
+    button('confirm-automation').click();
+    button('copyQuote').click();
+    check(copied.includes('۸۴٬۵۰۰٬۰۰۰') && copied.includes('گردش کار: ۱'), 'workflow contributes once to the execution quote');
+    control('errorHandling').click();
+    check(button('copyQuote').disabled, 'automation scope edits revoke confirmation');
+    button('confirm-automation').click();
+    toggle('chatbot');
+    check(!control('prep').closest('[hidden]') && control('knowledge').closest('[hidden]'), 'ready chatbot fields');
+    input('plan', 'advanced');
+    check(control('chatbotHours').value === '۹', 'ready plan affects suggested hours');
+    check(ref.textContent.includes('در ماه'), 'subscription reference is monthly');
+    button('confirm-chatbot').click();
+    input('chatbotMethod', 'custom');
+    check(control('prep').closest('[hidden]') && !control('knowledge').closest('[hidden]'), 'custom chatbot fields');
+    check(control('chatbotHours').value === '۲۲' && button('copyQuote').disabled, 'method change refreshes hours and revokes confirmation');
+    input('knowledge', 'docs');
+    input('botConnections', '1');
+    control('handoff').click();
+    check(control('chatbotHours').value === '۳۸', 'custom knowledge, connections and handoff affect hours');
+    button('confirm-chatbot').click();
+    button('copyQuote').click();
+    check(copied.includes('مستندات و فایل‌ها') && copied.includes('ارجاع به اپراتور'), 'custom chatbot scope appears in the quote');
+    input('pages', '9');
+    check(button('copyQuote').disabled, 'scope changes revoke hour confirmation');
+    const reopened = document.createElement('iframe');
+    const loaded = new Promise((resolve) => reopened.addEventListener('load', resolve, { once: true }));
+    reopened.src = frame.src;
+    document.body.append(reopened);
+    await loaded;
+    check(reopened.contentDocument.querySelector('[name=rate]').value === '۱٬۰۰۰٬۰۰۰', 'confirmed rate survives reopening');
+    check(!reopened.contentDocument.querySelector('[name=title]').value, 'project details are fresh');
+    result.textContent = 'PASS';
+  } catch (error) {
+    result.textContent = 'FAIL ' + error.message;
+  }
+});
+</script>

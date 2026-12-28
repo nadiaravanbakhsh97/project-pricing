@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>نمونهٔ آزمایشی به‌روزرسانی قیمت مرجع</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #ececf7;
+      --paper: #fff;
+      --ink: #242345;
+      --muted: #565771;
+      --line: #deddec;
+      --accent: #5140ba;
+      --soft: #f0edff;
+      --gap: clamp(14px, 2.5vw, 29px);
+      font-family: "Segoe UI", Tahoma, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 15px; line-height: 1.65; }
+    h1, h2, p { margin: 0; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .top { min-height: 57px; display: flex; align-items: center; background: var(--ink); color: white; font-weight: 700; }
+    .wrap { width: min(calc(100% - var(--gap) * 2), 1160px); margin-inline: auto; }
+    .intro { padding-block: clamp(20px, 4vw, 42px) clamp(14px, 2.5vw, 26px); }
+    h1 { font-size: clamp(27px, 4vw, 47px); line-height: 1.24; font-weight: 750; }
+    .intro p { max-width: 65ch; margin-top: 6px; }
+    .note { color: var(--muted); font-size: 13px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.45fr); gap: var(--gap); align-items: start; padding-bottom: 30px; }
+    .panel { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: clamp(13px, 2vw, 23px); }
+    h2 { font-size: 19px; line-height: 1.45; margin-bottom: 5px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 7px; }
+    #scenarios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 12px 6px; }
+    button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 6px 9px;
+      min-height: 39px;
+      background: var(--paper);
+      border: 1px solid #c7c3df;
+      border-radius: 5px;
+      color: var(--accent);
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); }
+    button.primary { color: white; background: var(--accent); border-color: var(--accent); }
+    button:disabled { color: var(--muted); background: #f8f7fd; border-color: var(--line); cursor: default; }
+    #steps { margin-top: 9px; }
+    #steps > p { min-height: 2lh; }
+    .step { display: block; width: 100%; margin-top: 5px; text-align: start; }
+    #restart { margin-top: 9px; }
+    .free { margin-top: 10px; }
+    .free summary { color: var(--accent); font-weight: 700; cursor: pointer; }
+    .free .controls { margin-top: 9px; }
+    .state { border-top: 4px solid var(--accent); border-radius: 8px 8px 3px 3px; box-shadow: 0 12px 25px #24234512; }
+    .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin: 11px 0 16px; }
+    .summary div { border-top: 1px solid var(--line); padding-top: 5px; min-width: 0; }
+    dt { color: var(--muted); font-size: 12px; }
+    dd { margin: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .summary div:last-child dd { color: var(--accent); }
+    .notice { padding: 9px 11px; border-inline-start: 4px solid var(--accent); background: var(--soft); margin-bottom: 12px; }
+    .notice.warn { background: #fff0d6; border-color: #9c671e; }
+    .notice p { margin-top: 2px; color: var(--muted); font-size: 13px; }
+    #no-notice { padding-block: 4px 10px; }
+    #closed { padding: 12px; border: 1px dashed #bbb4df; }
+    .table { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { padding: 8px 6px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child { padding-inline-start: 0; }
+    th:last-child, td:last-child { padding-inline-end: 0; }
+    th { color: var(--muted); font-size: 12px; }
+    td:nth-child(2) { font-weight: 700; }
+    td:nth-child(3) { min-width: 8ch; }
+    @media (max-width: 780px) {
+      .wrap { max-width: 635px; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 440px) {
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      th, td { padding-inline: 3px; }
+      table, th { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+<header class="top"><div class="wrap">نمونهٔ آزمایشی میز مشاور</div></header>
+<main class="wrap">
+  <div class="intro">
+    <h1>به‌روزرسانی قیمت مرجع</h1>
+    <p>ببینید بعد از بررسی دوماهه، چه قیمت‌ها و اعلانی در صفحه نمایش داده می‌شوند.</p>
+    <p class="note">زمان و قیمت‌ها شبیه‌سازی شده‌اند.</p>
+  </div>
+  <div class="workspace">
+    <div>
+      <section class="panel" aria-labelledby="walkthrough-title">
+        <h2 id="walkthrough-title">یک سناریو را امتحان کنید</h2>
+        <p class="note">با انتخاب هر سناریو، نمونه از ابتدا شروع می‌شود.</p>
+        <div id="scenarios" class="controls" aria-label="انتخاب سناریو"></div>
+        <div id="steps"></div>
+      </section>
+      <details class="panel free">
+        <summary>آزمایش آزاد</summary>
+        <div id="actions" class="controls"></div>
+      </details>
+    </div>
+    <section class="panel state" aria-labelledby="state-title">
+      <h2 id="state-title">وضعیت فعلی</h2>
+      <dl id="summary" class="summary"></dl>
+      <div id="view">
+        <div id="notice" class="notice" role="status" hidden></div>
+        <p class="note" id="no-notice">هنوز نتیجهٔ بررسی دوره‌ای برای نمایش وجود ندارد.</p>
+        <div class="table">
+          <table>
+            <thead><tr><th scope="col">بستهٔ نمونه</th><th scope="col">قیمت مرجع</th><th scope="col">آخرین بررسی موفق</th><th scope="col">نتیجهٔ آخرین تلاش</th></tr></thead>
+            <tbody id="references"></tbody>
+          </table>
+        </div>
+      </div>
+      <p id="closed" class="note" hidden>صفحه بسته است. برای دیدن آخرین قیمت‌ها و اعلان، آن را دوباره باز کنید.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+  'use strict';
+
+  const dateAt = (months) => new Date(Date.UTC(2026, 11 + months, 28)).toISOString();
+
+  function initialState() {
+    return {
+      months: 0,
+      open: true,
+      rate: 800_000,
+      hours: 30,
+      run: null,
+      references: [
+        { name: 'سایت شرکتی وردپرسی', amount: 35_000_000, unit: 'یک‌باره', checked: dateAt(0), result: 'قیمت اولیه' },
+        { name: 'اشتراک چت‌بات', amount: 990_000, unit: 'ماهانه', checked: dateAt(0), result: 'قیمت اولیه' }
+      ]
+    };
+  }
+
+  function update(state, action) {
+    if (action === 'reset') return initialState();
+    if (action === 'close') return { ...state, open: false };
+    if (action === 'open') return { ...state, open: true };
+
+    const months = state.months + 2;
+    const checked = dateAt(months);
+    let changes = 0;
+    let failures = 0;
+    const references = state.references.map((reference, index) => {
+      const failed = action === 'failed' || (action === 'partial' && index === 1);
+      if (failed) {
+        failures += 1;
+        return { ...reference, result: 'بررسی ناموفق؛ قیمت قبلی' };
+      }
+
+      const changed = action === 'changed' || action === 'partial';
+      const increment = index === 0 ? 5_000_000 : 110_000;
+      if (changed) changes += 1;
+      return {
+        ...reference,
+        amount: changed ? reference.amount + increment : reference.amount,
+        checked,
+        result: changed ? 'قیمت تغییر کرد' : 'قیمت بدون تغییر'
+      };
+    });
+
+    return {
+      ...state, months, references,
+      run: { checked, changes, failures, sources: references.length }
+    };
+  }
+</script>
+<script>
+  'use strict';
+
+  const byId = (id) => document.getElementById(id);
+  const number = new Intl.NumberFormat('fa-IR');
+  const date = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium', timeZone: 'UTC' });
+  const formatDate = (value) => date.format(new Date(value));
+  const money = (amount) => number.format(amount) + ' تومان';
+
+  const actions = {
+    close: 'بستن صفحه',
+    changed: 'دو ماه بعد؛ قیمت تغییر کرد',
+    unchanged: 'دو ماه بعد؛ بدون تغییر',
+    partial: 'دو ماه بعد؛ خطای یک منبع',
+    failed: 'دو ماه بعد؛ خطای همهٔ منابع',
+    open: 'بازکردن صفحه',
+    reset: 'شروع دوباره'
+  };
+  const scenarios = [
+    { action: 'changed', label: 'قیمت تغییر می‌کند', description: 'صفحه را ببندید و پس از بررسی دوباره باز کنید. اعلان تعداد تغییرها را نشان می‌دهد.' },
+    { action: 'unchanged', label: 'قیمت ثابت می‌ماند', description: 'منابع پاسخ می‌دهند و قیمت‌ها ثابت می‌مانند. تاریخ بررسی موفق عوض می‌شود.' },
+    { action: 'partial', label: 'یک منبع خطا می‌دهد', description: 'قیمت سایت به‌روز می‌شود. برای اشتراک چت‌بات، مبلغ و تاریخ معتبر قبلی باقی می‌ماند.' },
+    { action: 'failed', label: 'همهٔ منابع خطا می‌دهند', description: 'هیچ قیمت تازه‌ای ثبت نمی‌شود. نتیجهٔ ناموفق کنار قیمت‌های قبلی دیده می‌شود.' }
+  ];
+
+  let state = initialState();
+  let selected = scenarios[0];
+  let step = 0;
+
+  function node(tag, label) {
+    const element = document.createElement(tag);
+    element.textContent = label;
+    return element;
+  }
+
+  function button(label, handler) {
+    const element = node('button', label);
+    element.type = 'button';
+    element.addEventListener('click', handler);
+    return element;
+  }
+
+  function noticeFor(run) {
+    if (run.failures === run.sources) {
+      return ['به‌روزرسانی قیمت‌های مرجع ناموفق بود', 'آخرین قیمت‌های معتبر نمایش داده می‌شوند.'];
+    }
+    if (run.failures) {
+      return ['بخشی از قیمت‌های مرجع به‌روزرسانی شد', number.format(run.changes) + ' قیمت تغییر کرد و بررسی ' + number.format(run.failures) + ' منبع ناموفق بود.'];
+    }
+    if (!run.changes) {
+      return ['قیمت‌های مرجع بررسی شدند', 'قیمت‌ها تغییری نکردند.'];
+    }
+    return ['قیمت‌های مرجع به‌روزرسانی شد', number.format(run.changes) + ' قیمت تغییر کرد.'];
+  }
+
+  function render() {
+    const summary = [
+      ['تاریخ نمونه', formatDate(dateAt(state.months))],
+      ['موعد بعدی', formatDate(dateAt(state.months + 2))],
+      ['وضعیت صفحه', state.open ? 'باز' : 'بسته'],
+      ['نرخ اجرای نمونه', money(state.rate) + ' / ساعت'],
+      ['ساعت اجرای نمونه', number.format(state.hours) + ' ساعت'],
+      ['برآورد اجرای نمونه', money(state.rate * state.hours)]
+    ];
+    byId('summary').replaceChildren(...summary.map(([label, value]) => {
+      const group = document.createElement('div');
+      group.append(node('dt', label), node('dd', value));
+      return group;
+    }));
+
+    byId('view').hidden = !state.open;
+    byId('closed').hidden = state.open;
+    const notice = byId('notice');
+    notice.hidden = !state.run;
+    byId('no-notice').hidden = Boolean(state.run);
+    if (state.run) {
+      const [title, detail] = noticeFor(state.run);
+      notice.classList.toggle('warn', state.run.failures > 0);
+      notice.replaceChildren(node('strong', title), node('p', formatDate(state.run.checked) + ' · ' + detail));
+    }
+    byId('references').replaceChildren(...state.references.map((reference) => {
+      const row = document.createElement('tr');
+      row.append(
+        node('td', reference.name),
+        node('td', money(reference.amount) + ' / ' + reference.unit),
+        node('td', formatDate(reference.checked)),
+        node('td', reference.result)
+      );
+      return row;
+    }));
+    renderSteps();
+  }
+
+  function selectScenario(scenario) {
+    selected = scenario;
+    step = 0;
+    state = initialState();
+    [...byId('scenarios').children].forEach((tab, index) => {
+      tab.setAttribute('aria-pressed', String(scenarios[index] === selected));
+    });
+    render();
+  }
+
+  function renderSteps() {
+    const steps = ['close', selected.action, 'open'];
+    const group = byId('steps');
+    group.replaceChildren(node('p', selected.description));
+    steps.forEach((action, index) => {
+      const item = button(number.format(index + 1) + '. ' + actions[action], () => {
+        state = update(state, action);
+        step += 1;
+        render();
+        (byId('steps').querySelector('button:not(:disabled)') || byId('restart')).focus();
+      });
+      item.className = 'step' + (step === index ? ' primary' : '');
+      item.disabled = step !== index;
+      group.append(item, document.createTextNode(' '));
+    });
+    const restart = button('تکرار این سناریو', () => {
+      selectScenario(selected);
+      byId('steps').querySelector('button').focus();
+    });
+    restart.id = 'restart';
+    group.append(restart);
+  }
+
+  byId('scenarios').append(...scenarios.map((scenario) => button(scenario.label, () => selectScenario(scenario))));
+  for (const [action, label] of Object.entries(actions)) {
+    byId('actions').append(button(label, () => {
+      state = update(state, action);
+      step = action === 'reset' ? 0 : 3;
+      render();
+    }));
+  }
+  selectScenario(selected);
+</script>
+</body>
+</html>
